@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Espace Recruteur</title>
+    <link rel="stylesheet" href="boss.css" />
+  </head>
+  <body>
+    <h2>Post a job</h2>
+    <div class="form-container">
+      <form id="bossForm">
+        <div class="group">
+          <label>job topic :</label>
+          <input
+            type="text"
+            name="sujet"
+            placeholder="Ex: Jardinage, Développement Web..."
+            required
+          />
+        </div>
+        <div class="group">
+          <label>your name (Boss) :</label>
+          <input type="text" name="nom_boss" required />
+        </div>
+        <div class="group">
+          <label>phone number :</label>
+          <input type="tel" name="tel" placeholder="0123456789" required />
+        </div>
+        <div class="group">
+          <label>Date of begin :</label>
+          <input type="date" name="date_debut" required />
+        </div>
+        <div class="group">
+          <label>end date :</label>
+          <input type="date" name="date_fin" required />
+        </div>
+        <button type="submit">post the offer</button>
+      </form>
+      <h3 id="msg"></h3>
+    </div>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+    <script>
+      bindForm("bossForm", "msg", "travaux", (f) => {
+        const d = {
+          sujet: f.get("sujet").trim(),
+          nom_boss: f.get("nom_boss").trim(),
+          telephone: f.get("tel").trim(),
+          date_debut: f.get("date_debut"),
+          date_fin: f.get("date_fin"),
+        };
+        if (d.date_fin < d.date_debut)
+          return { error: "La date de fin doit être après la date de début." };
+        return { data: d, name: d.nom_boss };
+      });
+    </script>
+  </body>
+</html>

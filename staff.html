@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travailleurs Disponibles</title>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; padding: 20px; color: #334155; }
+        .container { max-width: 1000px; margin: auto; }
+        h1 { text-align: center; color: #2d3250; margin-bottom: 30px; }
+
+        .staff-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .staff-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Badge Disponible */
+        .status-badge {
+            background: #10b981;
+            color: white;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .staff-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+            text-transform: capitalize;
+        }
+
+        .staff-tel {
+            color: #00cec9;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: block;
+            text-decoration: none;
+        }
+
+        .experience-box {
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            min-height: 60px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .btn-call {
+            display: block;
+            text-align: center;
+            background: #2d3250;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .btn-call:hover { background: #00cec9; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>👷 workers ready for employment</h1>
+    <div class="staff-grid" id="list"><p>Chargement...</p></div>
+</div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+(async () => {
+  const list = document.getElementById("list");
+  if (!configOk()) { list.innerHTML = "<p>Configurez config.js (URL et clé Supabase).</p>"; return; }
+  try {
+    const rows = await dbSelect("utilisateurs", "select=*&disponible=eq.Oui&order=id.desc");
+    if (!rows.length) { list.innerHTML = "<p style='grid-column: 1/-1; text-align:center;'>no workers available for now.</p>"; return; }
+    list.innerHTML = rows.map(r => `
+      <div class="staff-card">
+        <span class="status-badge">available</span>
+        <div class="staff-name">${esc(r.prenom)} ${esc(r.nom)}</div>
+        <a href="${telHref(r.telephone)}" class="staff-tel">📞 ${esc(r.telephone)}</a>
+        <div class="experience-box"><strong>Experience:</strong><br>${esc(r.experience).replace(/\n/g, "<br>")}</div>
+        <div class="info-item">🎂 born on : ${esc(r.date_naissance)}</div>
+        <a href="${telHref(r.telephone)}" class="btn-call">Contact</a>
+      </div>`).join("");
+  } catch (e) { list.innerHTML = "<p style='color:red;'>Erreur : " + esc(e.message) + "</p>"; }
+})();
+</script>
+</body>
+</html>
